@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Subscribe</title>
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f5f5f5;
+      color: #f5f5f5;
+    }
+
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      background-image: url('Saprazzan Skerry.png');
+      background-size: contain;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background: #635bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #4b45c4;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card-container">
+
+    <div class="card">
+      <h2>Subscribe</h2>
+      <p>1€ / day</p>
+      <button id="subscribe-button">Subscribe</button>
+    </div>
+
+    <div class="card">
+      <h2>Buy</h2>
+      <p>100€</p>
+      <button id="buy-button">Buy</button>
+    </div>
+
+  </div>
+
+  <script>
+    const stripe = Stripe("pk_test_51THgCTA706XpXk1rly0iBznapTuP0M5YFjycEGJRJq4AsPQGXl25qrQou8RqmotTIHfFkYRp8XS2SXgShWskIZDk00ef08YyOH");
+
+    document.getElementById("subscribe-button").addEventListener("click", async () => {
+      try {
+        const checkoutRes = await fetch("http://localhost:3000/stripe/create-checkout-subscription-session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            "foo": "miam"
+          })
+        });
+
+        const checkoutData = await checkoutRes.json();
+
+        if (!checkoutData.url) {
+          throw new Error("Session failed");
+        }
+
+        window.location.replace(checkoutData.url)
+
+      } catch (err) {
+        console.error(err);
+        alert("Something went wrong");
+      }
+    });
+
+    document.getElementById("buy-button").addEventListener("click", async () => {
+      try {
+        const checkoutRes = await fetch("http://localhost:3000/stripe/create-checkout-payment-session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            "foo": "miam"
+          })
+        });
+
+        const checkoutData = await checkoutRes.json();
+
+        if (!checkoutData.url) {
+          throw new Error("Session failed");
+        }
+
+        window.location.replace(checkoutData.url)
+      } catch (err) {
+        console.error(err);
+        alert("Purchase went wrong");
+      }
+    });
+  </script>
+
+</body>
+
+</html>
